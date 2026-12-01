@@ -360,7 +360,8 @@ function buildSheet(m, res, rn) {
   const submit = h("button", { class: "btn", type: "button", id: "sheet-submit" }, "Save score");
   submit.addEventListener("click", () => submitScore(m, rn, { inA, inB, early, noteIn, pinIn, err, info, submit }));
   const cancel = h("button", { class: "btn secondary", type: "button", onclick: closeSheet }, "Cancel");
-  $("panel").replaceChildren(
+  // replaceChildren() stringifies null to the text "null" (h() skips it), so drop absent children first.
+  $("panel").replaceChildren(...[
     h("h2", { id: "sheet-title" }, "Enter final score"),
     h("div", { class: "vs" }, teamLine("a", teamA), teamLine("b", teamB)),
     h("div", { class: "scores" }, h("label", { class: "f" }, "First team", inA), h("label", { class: "f" }, "Second team", inB)),
@@ -368,7 +369,7 @@ function buildSheet(m, res, rn) {
     h("label", { class: "f" }, "Your name", noteIn),
     sheetState.pinNeeded ? h("label", { class: "f" }, "Tournament PIN", pinIn) : null,
     info, err,
-    h("div", { class: "actions" }, cancel, submit));
+    h("div", { class: "actions" }, cancel, submit)].filter((n) => n != null));
 }
 
 const ERR_TEXT = {
