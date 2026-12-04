@@ -1,0 +1,24 @@
+# RacketTap
+
+> RacketTap is an iPhone and Apple Watch app for keeping score in padel, tennis, badminton and pickleball. Tap the watch (or phone, or a Bluetooth button) when your team wins a point; the app keeps the score, calls it out loud, and saves every match with stats. Free on the App Store, made by Keret Software Oy (Finland). No ads, no tracking.
+
+- App Store: https://apps.apple.com/app/id6769837930
+- Platforms: Apple Watch (watchOS), iPhone (iOS), iPad as a court scoreboard
+- Languages: English, Spanish, Finnish, German, Hebrew
+- Price: free to download; extra features with RacketTap Pro, a one-time in-app purchase
+
+## What it does
+- Score from the wrist: one tap for your team, double tap for the other team, long-press to undo.
+- No watch? Score on the iPhone, with AirPods/headphone media controls, another watch's media controls, or a cheap Bluetooth button (one click blue, two orange, three undo).
+- Voice calls the score after each point through the phone or any speaker, with player names.
+- Padel formats: normal scoring with golden point or the Star Point rule, Mixing (rotating partners), Americano, Training, single tiebreak. Tennis singles/doubles, best of 3 or 5, match tiebreak. Badminton rally scoring to 21/15/11. Pickleball side-out scoring.
+- Tracks who serves, and serve stats.
+- Stats after every match: win rate, streaks, partners you win with, serve vs return, an Atlas map of every court you played.
+- Every match is saved as a workout in Apple Health (heart rate, calories).
+- Live link: friends follow the score in a browser, no app needed. An iPad can be the big court scoreboard.
+- Private: data stays on the device and the user's own iCloud.
+
+## Pages
+- [Apple Watch padel scoring: answers](https://matan504123.github.io/rackettap-site/apple-watch-padel-scoring/): plain answers to common questions about scoring padel on an Apple Watch
+- [Support and FAQ](https://matan504123.github.io/rackettap-site/support/): 66 answered questions
+- [Privacy](https://matan504123.github.io/rackettap-site/privacy/)
