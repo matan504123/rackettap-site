@@ -1,6 +1,6 @@
 # rackettap-site
 
-Marketing landing page + legal/support pages for **RacketTap**, hosted on GitHub Pages.
+Marketing landing page + legal/support pages for **RacketTap**, published on GitHub Pages and at rackettap.app.
 
 ## Files
 
@@ -17,27 +17,19 @@ python3 -m http.server 8000
 # open http://localhost:8000/
 ```
 
-## Deploy
+## Where things are served
 
-1. Push to `main` on GitHub.
-2. Repo Settings → Pages → Source: `Deploy from a branch`, Branch: `main`, Folder: `/ (root)`.
-3. Wait ~30–60 seconds. The site goes live at:
+- `https://rackettap.app/` is served by a Cloudflare Worker (`edge/worker.js`) from `dist/`: HTML for people, Markdown twins (`index.md`) for AI visitors. Covers `/`, `/apple-watch-padel-scoring/`, `/support/`, `/privacy/`, `/club/`, `/club/privacy/`.
+- `/live/` and `/tournament/` are not served from `dist/`. The Worker redirects them to GitHub Pages, keeping path and query.
+- GitHub Pages (`https://matan504123.github.io/rackettap-site/`) still publishes the same pages from `main`. Keep relative links relative; only canonical, `og:*`, JSON-LD, hreflang, `sitemap.xml`, `robots.txt` and `llms.txt` use `https://rackettap.app/`.
 
-   ```
-   https://<your-github-username>.github.io/rackettap-site/
-   ```
+## Build and deploy
 
-   The URLs you give App Store Connect are then:
-   - Privacy Policy: `https://<user>.github.io/rackettap-site/privacy/`
-   - Support:        `https://<user>.github.io/rackettap-site/support/`
+```sh
+/usr/bin/python3 edge/build.py                  # writes dist/ (gitignored)
+npx wrangler@4 deploy -c edge/wrangler.toml     # publishes the Worker and dist/
+```
 
-## Custom domain (optional, ~$10/year)
+Tests: `/usr/bin/python3 -m unittest edge/test/test_build.py` and `node --test edge/test/worker.test.js`.
 
-If you later want a prettier URL like `rackettap.app`:
-
-1. Buy the domain (Namecheap, Cloudflare Registrar, etc.).
-2. Add a `CNAME` file to this repo containing just the domain on one line.
-3. Point the DNS A/AAAA records at GitHub Pages IPs (Apple's docs cover this).
-4. Settings → Pages → Custom domain → enter the domain → wait for SSL provisioning.
-
-The content doesn't change — only the URL.
+**Never add a `CNAME` file or a GitHub Pages custom domain to this repo.** `live/` and `tournament/` are origin-locked to `matan504123.github.io`; a custom Pages domain would break them.

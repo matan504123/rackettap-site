@@ -19,6 +19,8 @@
 - Private: data stays on the device and the user's own iCloud.
 
 ## Pages
-- [Apple Watch padel scoring: answers](https://matan504123.github.io/rackettap-site/apple-watch-padel-scoring/): plain answers to common questions about scoring padel on an Apple Watch
-- [Support and FAQ](https://matan504123.github.io/rackettap-site/support/): 66 answered questions
-- [Privacy](https://matan504123.github.io/rackettap-site/privacy/)
+- [RacketTap home](https://rackettap.app/index.md): what the app does, platforms and download
+- [RacketTap Club](https://rackettap.app/club/index.md): the separate iPad app for padel clubs
+- [Apple Watch padel scoring: answers](https://rackettap.app/apple-watch-padel-scoring/index.md): plain answers to common questions about scoring padel on an Apple Watch
+- [Support and FAQ](https://rackettap.app/support/index.md): 67 answered questions
+- [Privacy](https://rackettap.app/privacy/index.md)
