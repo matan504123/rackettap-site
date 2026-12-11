@@ -96,8 +96,6 @@ PAGE_CTX = [""]  # page path the converter is currently resolving links against
 def absolute(href):
     if not href or re.match(r"^[a-z][a-z0-9+.-]*:", href, re.I):
         return href
-    if href.startswith("#"):
-        return href
     return urljoin(BASE + PAGE_CTX[0], href)
 
 
@@ -363,7 +361,7 @@ def with_prelude(md, page):
             demote = True
         if demote and re.match(r"#{1,5} ", l):
             lines[i] = "#" + l
-    body = "\n".join(lines).strip()
+    body = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
     head = [f"# {title}", ""]
     if not page.startswith("club"):
         head += [f"> {TAGLINE}", "",
