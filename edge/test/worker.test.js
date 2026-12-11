@@ -120,3 +120,30 @@ test("HEAD / with ChatGPT-User -> markdown type, no body", async () => {
   assert.match(r.headers.get("Content-Type"), /text\/markdown/);
   assert.equal(await r.text(), "");
 });
+
+test("//support/ is served from the request host, not parsed as a host", async () => {
+  const seen = [];
+  const spy = { ASSETS: { async fetch(req) { seen.push(new URL(req.url)); return new Response("x"); } } };
+  for (const p of ["//support/", "//evil.com/x"]) {
+    await worker.fetch(new Request("https://rackettap.app" + p), spy);
+  }
+  assert.ok(seen.length >= 1);
+  for (const u of seen) assert.equal(u.host, "rackettap.app");
+  assert.equal(seen[0].pathname, "/support/");
+});
+test("//evil.com/x never reaches evil.com", async () => {
+  const r = await get("https://rackettap.app//evil.com/x");
+  assert.ok(r.status === 404 || r.status === 301);
+  assert.ok(!(r.headers.get("Location") || "").includes("//evil.com"));
+});
+test("Markdown at a page URL carries canonical link", async () => {
+  const r = await get("https://rackettap.app/support/", { Accept: "text/markdown" });
+  assert.match(r.headers.get("Content-Type"), /text\/markdown/);
+  assert.equal(r.headers.get("Link"), '<https://rackettap.app/support/>; rel="canonical"');
+  const home = await get("https://rackettap.app/", { Accept: "text/markdown" });
+  assert.equal(home.headers.get("Link"), '<https://rackettap.app/>; rel="canonical"');
+});
+test("POST /live and /tournament/x -> 405, not redirect", async () => {
+  assert.equal((await get("https://rackettap.app/live", {}, "POST")).status, 405);
+  assert.equal((await get("https://rackettap.app/tournament/x", {}, "DELETE")).status, 405);
+});

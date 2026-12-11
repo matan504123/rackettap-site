@@ -79,8 +79,11 @@ def find_all(node, tag):
 
 
 def dropped(node):
+    classes = node.attrs.get("class", "").split()
+    if "float-card" in classes:  # decorative chip, but its text is real content
+        return False
     return (node.tag in DROP or node.attrs.get("aria-hidden") == "true"
-            or "hidden" in node.attrs or "step-num" in node.attrs.get("class", "").split())
+            or "hidden" in node.attrs or "step-num" in classes)
 
 
 def ws(text):
@@ -181,8 +184,10 @@ def blocks(node, depth=0):
 def block(c, depth=0):
     t = c.tag
     if t in ("h1", "h2", "h3", "h4", "h5", "h6"):
-        text = clean(inline(c, heading="faq-heading" in c.attrs.get("class", "").split()))
-        return ["#" * int(t[1]) + " " + text] if text else []
+        faq = "faq-heading" in c.attrs.get("class", "").split()
+        text = clean(inline(c, heading=faq))
+        level = 2 if faq else int(t[1])  # FAQ sections ##, their questions ###
+        return ["#" * level + " " + text] if text else []
     if t == "p":
         text = lead_strong(clean(inline(c)))
         return [text] if text else []
@@ -205,6 +210,14 @@ def block(c, depth=0):
         return ["### " + title] if title else []
     if t == "figcaption":
         text = lead_strong(clean(inline(c)))
+        return [text] if text else []
+    if "float-card" in c.attrs.get("class", "").split():
+        label = []
+        for span in (x for x in c.children if isinstance(x, Node) and x.tag == "span"):
+            main = clean(inline([k for k in span.children if not (isinstance(k, Node) and k.tag == "small")]))
+            small = clean(inline([k for k in span.children if isinstance(k, Node) and k.tag == "small"]))
+            label.append(main + (" — " + small if main and small else small))
+        text = " ".join(l for l in label if l)
         return [text] if text else []
     if "sports" in c.attrs.get("class", "").split():
         names = [clean(inline(x)) for x in blocks_flat(c)]
@@ -323,8 +336,11 @@ def html_to_markdown(markup, page=""):
                 continue
             for h1 in find_all(header, "h1"):
                 out.extend(block(h1))
+        inside = [p for m in mains for p in find_all(m, "p")]
         for p in find_all(body, "p"):
-            if {"tagline", "ways-note"} & set(p.attrs.get("class", "").split()):
+            if any(p is q for q in inside):
+                continue
+            if {"tagline", "ways-note", "effective-date"} & set(p.attrs.get("class", "").split()):
                 out.extend(block(p))
         for m in mains:
             out.extend(blocks(m))
@@ -340,6 +356,13 @@ def with_prelude(md, page):
     title = lines[h1][2:].strip() if h1 is not None else "RacketTap"
     if h1 is not None:
         del lines[h1]
+    # one H1 per twin: from a second H1 on, headings drop a level
+    demote = False
+    for i, l in enumerate(lines):
+        if l.startswith("# "):
+            demote = True
+        if demote and re.match(r"#{1,5} ", l):
+            lines[i] = "#" + l
     body = "\n".join(lines).strip()
     head = [f"# {title}", ""]
     if not page.startswith("club"):

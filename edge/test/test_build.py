@@ -26,6 +26,37 @@ class BuildTests(unittest.TestCase):
     def md(self, page):
         return (self.dist / page / "index.md").read_text(encoding="utf-8")
 
+    def test_privacy_md_keeps_effective_date(self):
+        self.assertIn("Effective November 14, 2026", self.md("privacy/"))
+
+    def test_club_privacy_md_keeps_both_dates_once(self):
+        md = self.md("club/privacy/")
+        self.assertEqual(md.count("Last updated 2026-10-09"), 1)
+        self.assertEqual(md.count("Päivitetty 2026-10-09"), 1)
+
+    def test_club_hero_chip_small_text_kept(self):
+        md = self.md("club/")
+        self.assertIn("Score read out loud", md)
+        self.assertIn("after every point", md)
+        self.assertIn("jokaisen pisteen jälkeen", md)
+
+    def test_support_md_sections_h2_questions_h3(self):
+        md = self.md("support/")
+        self.assertRegex(md, r"(?m)^## Getting started")
+        self.assertRegex(md, r"(?m)^### How do I get the watch app installed\?")
+        self.assertNotRegex(md, r"(?m)^### Getting started")
+
+    def test_club_privacy_md_has_single_h1(self):
+        md = self.md("club/privacy/")
+        self.assertEqual(len(re.findall(r"(?m)^# ", md)), 1)
+        self.assertIn("RacketTap Clubin tietosuojaseloste", md)
+
+    def test_pages_match_worker_js(self):
+        src = (ROOT / "edge" / "worker.js").read_text(encoding="utf-8")
+        m = re.search(r"export const PAGES = \[(.*?)\];", src, re.S)
+        self.assertIsNotNone(m)
+        self.assertEqual(re.findall(r'"([^"]*)"', m.group(1)), B.PAGES)
+
     def test_every_page_has_html_and_md(self):
         for p in B.PAGES:
             self.assertTrue((self.dist / p / "index.html").is_file(), p)
@@ -73,7 +104,7 @@ class BuildTests(unittest.TestCase):
 
     def test_faq_heading_keeps_separator(self):
         md = B.html_to_markdown('<main><h3 class="faq-heading">Getting started<span>Installing it.</span></h3></main>')
-        self.assertIn("### Getting started — Installing it.", md)
+        self.assertIn("## Getting started — Installing it.", md)
 
     def test_md_keeps_answer_inside_closed_details(self):
         md = B.html_to_markdown('<main><details><summary>Q?</summary><p>Yes ä</p></details></main>')

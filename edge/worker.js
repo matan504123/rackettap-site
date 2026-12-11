@@ -35,21 +35,25 @@ const withHeaders = (res, extra) => {
   return new Response(res.body, { status: res.status, headers: h });
 };
 
-const asset = (env, request, path) =>
-  env.ASSETS.fetch(new Request(new URL(path, request.url), request));
+const asset = (env, request, path) => {
+  const u = new URL(request.url);
+  u.pathname = "/" + path.replace(/^\/+/, ""); // never parse "//x" as a host
+  u.search = "";
+  return env.ASSETS.fetch(new Request(u, request));
+};
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+    }
 
     if (url.hostname === "www.rackettap.app") {
       return Response.redirect(ORIGIN + url.pathname + url.search, 301);
     }
     if (/^\/(live|tournament)(\/|$)/.test(url.pathname)) {
       return Response.redirect(OLD_BASE + url.pathname + url.search, 302);
-    }
-    if (request.method !== "GET" && request.method !== "HEAD") {
-      return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
     }
 
     const path = url.pathname;
@@ -73,7 +77,13 @@ export default {
       const ua = request.headers.get("User-Agent") || "";
       if (chooseVariant(accept, ua) === "markdown") {
         const res = await asset(env, request, `/${page}index.md`);
-        if (res.ok) return withHeaders(res, { ...PAGE_HEADERS, "Content-Type": MD_TYPE });
+        if (res.ok) {
+          return withHeaders(res, {
+            ...PAGE_HEADERS,
+            "Content-Type": MD_TYPE,
+            Link: `<${ORIGIN}/${page}>; rel="canonical"`,
+          });
+        }
       }
       const res = await asset(env, request, `/${page}index.html`);
       if (!res.ok) return res;
