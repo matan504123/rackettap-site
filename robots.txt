@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /live/
-Disallow: /tournament/
 
-Sitemap: https://matan504123.github.io/rackettap-site/sitemap.xml
+Sitemap: https://rackettap.app/sitemap.xml

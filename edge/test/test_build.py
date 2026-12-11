@@ -152,6 +152,75 @@ class BuildTests(unittest.TestCase):
     def test_dist_is_gitignored(self):
         self.assertIn("dist/", (ROOT / ".gitignore").read_text().split())
 
+    def dist_text_files(self):
+        return [f for f in self.dist.rglob("*")
+                if f.is_file() and f.suffix in (".html", ".md", ".txt", ".xml")]
+
+    def test_no_old_base_in_dist(self):
+        for f in self.dist_text_files():
+            self.assertNotIn("github.io", f.read_text(encoding="utf-8"), str(f))
+
+    def test_each_page_has_one_canonical_to_new_domain(self):
+        for p in B.PAGES:
+            h = (self.dist / p / "index.html").read_text(encoding="utf-8")
+            found = re.findall(r'<link rel="canonical" href="([^"]+)"', h)
+            self.assertEqual(found, [f"https://rackettap.app/{p}"], p)
+
+    def test_each_page_links_its_md_twin(self):
+        for p in B.PAGES:
+            h = (self.dist / p / "index.html").read_text(encoding="utf-8")
+            tag = f'<link rel="alternate" type="text/markdown" href="https://rackettap.app/{p}index.md">'
+            self.assertEqual(h.count(tag), 1, p)
+
+    def test_sitemap_lists_exactly_PAGES(self):
+        x = (self.dist / "sitemap.xml").read_text(encoding="utf-8")
+        locs = re.findall(r"<loc>([^<]+)</loc>", x)
+        self.assertEqual(sorted(locs), sorted(f"https://rackettap.app/{p}" for p in B.PAGES))
+
+    def test_llms_txt_store_link_before_first_heading2(self):
+        t = (self.dist / "llms.txt").read_text(encoding="utf-8")
+        self.assertLess(t.index(STORE), t.index("\n## "))
+        self.assertIn("https://rackettap.app/support/index.md", t)
+
+    def test_llms_faq_count_matches_support_page(self):
+        h = (ROOT / "support/index.html").read_text(encoding="utf-8")
+        n = len(re.findall(r"<summary", h))
+        t = (ROOT / "llms.txt").read_text(encoding="utf-8")
+        self.assertIn(f"{n} answered questions", t)
+
+    def test_json_ld_parses(self):
+        import json
+        for p in B.PAGES:
+            h = (self.dist / p / "index.html").read_text(encoding="utf-8")
+            for blk in re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', h, re.S):
+                data = json.loads(blk)
+                if p == "" and data.get("@type") == "SoftwareApplication":
+                    self.assertEqual(data["sameAs"], [STORE])
+                    self.assertEqual(data["url"], "https://rackettap.app/")
+                    self.assertEqual(data["alternateName"], ["RacketTap: Padel Tennis & More", "Racket Tap"])
+
+    def test_club_hreflang_on_new_base(self):
+        h = (self.dist / "club/index.html").read_text(encoding="utf-8")
+        self.assertIn('hreflang="en" href="https://rackettap.app/club/#en"', h)
+        self.assertIn('hreflang="fi" href="https://rackettap.app/club/#fi"', h)
+
+    def test_redirect_pages_are_absolute(self):
+        for name in ("privacy", "support"):
+            h = (self.dist / f"{name}.html").read_text(encoding="utf-8")
+            self.assertIn(f"url=https://rackettap.app/{name}/", h)
+            self.assertIn(f'<link rel="canonical" href="https://rackettap.app/{name}/">', h)
+            self.assertNotIn('href="/', h)
+
+    def test_robots_new_domain_only(self):
+        r = (self.dist / "robots.txt").read_text(encoding="utf-8")
+        self.assertIn("Sitemap: https://rackettap.app/sitemap.xml", r)
+        self.assertNotIn("Disallow", r)
+
+    def test_readme_warns_about_cname(self):
+        r = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("CNAME", r)
+        self.assertIn("npx wrangler@4 deploy -c edge/wrangler.toml", r)
+
 
 if __name__ == "__main__":
     unittest.main()
