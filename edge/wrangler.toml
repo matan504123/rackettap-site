@@ -1,7 +1,9 @@
 name = "rackettap-site"
 main = "worker.js"
 compatibility_date = "2026-11-01"
-workers_dev = true
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "rackettap.app", custom_domain = true }, { pattern = "www.rackettap.app", custom_domain = true }]
 
 [assets]
 directory = "../dist"
@@ -9,4 +11,4 @@ binding = "ASSETS"
 not_found_handling = "none"
 html_handling = "none"
 # Worker handles everything except static files that never need negotiation.
-run_worker_first = ["/*", "!/screenshots/*", "!/club/img/*", "!/style.css", "!/icon.png"]
+run_worker_first = ["/*", "!/screenshots/*.png", "!/screenshots/*.jpg", "!/screenshots/*.gif", "!/club/img/*", "!/style.css", "!/icon.png"]

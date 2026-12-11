@@ -93,6 +93,32 @@ done
 s=$(fetch "$BASE/support?x=1" "$SAFARI" "*/*"); ok
 { [ "$s" = 301 ] && [ "$(hdr location)" = "$CANON/support/?x=1" ]; } || fail "/support?x=1 -> $s $(hdr location)"
 
+# Hero video: byte ranges (iPhone Safari needs 206)
+VID="$BASE/screenshots/rackettap-anim.mp4"
+curl -sS -o "$TMP/b" -D "$TMP/h" -H "Range: bytes=0-1" --max-time 30 "$VID" 2>/dev/null; ok
+[ "$(head -1 "$TMP/h" | awk '{print $2}')" = 206 ] || fail "mp4 Range 0-1 status $(head -1 "$TMP/h")"
+hdr content-range | grep -Eq '^bytes 0-1/[0-9]+$' || fail "mp4 Content-Range '$(hdr content-range)'"
+[ "$(wc -c < "$TMP/b" | tr -d ' ')" = 2 ] || fail "mp4 Range 0-1 body is not 2 bytes"
+hdr content-type | grep -qi '^video/mp4' || fail "mp4 content-type $(hdr content-type)"
+hdr accept-ranges | grep -qi bytes || fail "mp4 lacks Accept-Ranges"
+curl -sS -o /dev/null -D "$TMP/h" -H "Range: bytes=999999999-" --max-time 30 "$VID" 2>/dev/null; ok
+head -1 "$TMP/h" | grep -q ' 416' || fail "mp4 unsatisfiable range: $(head -1 "$TMP/h")"
+hdr content-range | grep -Eq '^bytes \*/[0-9]+$' || fail "mp4 416 Content-Range '$(hdr content-range)'"
+
+# 404 page is HTML, noindex, linked onward; Markdown visitors get Markdown
+fetch "$BASE/nope" "$SAFARI" "text/html" >/dev/null; ok
+grep -qi 'noindex' "$TMP/b" && grep -q 'href="/support/"' "$TMP/b" || fail "404 page lacks noindex or support link"
+fetch "$BASE/nope" "$CHATGPT" "*/*" >/dev/null; ok
+hdr content-type | grep -qi '^text/markdown' || fail "404 for ChatGPT-User not Markdown ($(hdr content-type))"
+
+# http -> https apex (only meaningful on the real domain)
+if [ "$BASE" = "$CANON" ]; then
+  s=$(fetch "http://rackettap.app/support/?x=1" "$SAFARI" "*/*"); ok
+  { [ "$s" = 301 ] && [ "$(hdr location)" = "$CANON/support/?x=1" ]; } || fail "http redirect: $s $(hdr location)"
+  s=$(fetch "http://www.rackettap.app/support/?x=1" "$SAFARI" "*/*"); ok
+  { [ "$s" = 301 ] && [ "$(hdr location)" = "$CANON/support/?x=1" ]; } || fail "http www redirect: $s $(hdr location)"
+fi
+
 # App Store link resolves to RacketTap
 final=$(curl -sS -L -o "$TMP/store" -w '%{http_code} %{url_effective}' -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15" --max-time 30 "$STORE" 2>/dev/null); ok
 case "$final" in 200*id6769837930*) ;; *) fail "App Store link: $final";; esac
