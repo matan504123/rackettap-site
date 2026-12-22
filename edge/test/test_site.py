@@ -369,9 +369,10 @@ class SiteTests(unittest.TestCase):
     def test_every_page_footer_links_every_page(self):
         want = {ORIGIN + p for p in PAGES if p != "club/privacy/"} | {STORE}
         for p in PAGES:
+            page_want = want | ({ORIGIN + "club/privacy/"} if p in CLUB else set())
             foot = re.search(r"<footer>.*?</footer>", self.html[p], re.S).group(0)
             links = {urljoin(ORIGIN + p, h) for h in re.findall(r'href="([^"]+)"', foot)}
-            self.assertEqual(want - links, set(), p)
+            self.assertEqual(page_want - links, set(), p)
 
     def test_home_nav_groups_in_page_links_apart_from_page_links(self):
         nav = re.search(r'<nav class="nav">.*?</nav>', self.html[""], re.S).group(0)
