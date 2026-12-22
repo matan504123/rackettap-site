@@ -393,6 +393,9 @@ class SiteTests(unittest.TestCase):
         for cls, word in re.findall(r'<span class="m (\w)">([^<]*)</span>', table):
             self.assertEqual({"y": "Yes", "p": "Partly", "n": "–"}[cls], word)
         self.assertNotIn("best-padel-scoring-app", "".join(self.html.values()))
+        md = self.md["compare/"]
+        self.assertIn("| [RacketTap](", md)
+        self.assertNotIn("\u00ad", md)
 
 
 if __name__ == "__main__":

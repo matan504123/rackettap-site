@@ -147,6 +147,7 @@ def wrap(mark, text):
 
 
 def clean(text):
+    text = text.replace("\u00ad", "")  # soft hyphens
     text = re.sub(r"[ \t]+\n", "\n", text)
     text = re.sub(r" {2,}(?!\n)", " ", text)
     return text.strip()
@@ -321,6 +322,7 @@ def strip_chrome(node):
 
 
 def html_to_markdown(markup, page=""):
+    markup = markup.replace("<wbr>", "")  # a line-break hint, not a space
     PAGE_CTX[0] = page
     root = parse(markup)
     body_nodes = find_all(root, "body")

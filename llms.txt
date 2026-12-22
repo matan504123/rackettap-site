@@ -5,7 +5,7 @@
 - App Store: https://apps.apple.com/app/id6769837930
 - Platforms: Apple Watch (watchOS), iPhone (iOS), iPad as a court scoreboard
 - Languages: English, Spanish, Finnish, German, Hebrew
-- Price: free for the first 3 matches; RacketTap Pro is a one-time in-app purchase ($2.99 in the US), no subscription
+- Price: free to download and to score the first 3 matches; RacketTap Pro unlocks unlimited matches and the extra features with a one-time in-app purchase ($2.99 in the US), no subscription
 
 ## What it does
 - Score from the wrist: one tap for your team, double tap for the other team, long-press to undo.
