@@ -366,6 +366,23 @@ class SiteTests(unittest.TestCase):
             h1 = facts(self.html[p]).headings[0]
             self.assertEqual(norm(self.md[p].split("\n")[0][2:]), norm(h1), p)
 
+    def test_every_page_footer_links_every_page(self):
+        want = {ORIGIN + p for p in PAGES if p != "club/privacy/"} | {STORE}
+        for p in PAGES:
+            foot = re.search(r"<footer>.*?</footer>", self.html[p], re.S).group(0)
+            links = {urljoin(ORIGIN + p, h) for h in re.findall(r'href="([^"]+)"', foot)}
+            self.assertEqual(want - links, set(), p)
+
+    def test_home_nav_groups_in_page_links_apart_from_page_links(self):
+        nav = re.search(r'<nav class="nav">.*?</nav>', self.html[""], re.S).group(0)
+        group = re.search(r'<div class="nav-sections".*?</div>', nav, re.S).group(0)
+        inside = re.findall(r'href="([^"]+)"', group)
+        outside = re.findall(r'href="([^"]+)"', nav.replace(group, ""))
+        self.assertTrue(inside and all(h.startswith("#") for h in inside), inside)
+        self.assertFalse([h for h in outside if h.startswith("#")], outside)
+        for h in inside:
+            self.assertIn(f'id="{h[1:]}"', self.html[""])
+
 
 if __name__ == "__main__":
     unittest.main()
