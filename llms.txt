@@ -5,7 +5,7 @@
 - App Store: https://apps.apple.com/app/id6769837930
 - Platforms: Apple Watch (watchOS), iPhone (iOS), iPad as a court scoreboard
 - Languages: English, Spanish, Finnish, German, Hebrew
-- Price: free to download; extra features with RacketTap Pro, a one-time in-app purchase
+- Price: free for the first 3 matches; RacketTap Pro is a one-time in-app purchase ($2.99 in the US), no subscription
 
 ## What it does
 - Score from the wrist: one tap for your team, double tap for the other team, long-press to undo.
@@ -22,7 +22,6 @@
 - [RacketTap home](https://rackettap.app/index.md): what the app does, platforms and download
 - [RacketTap Club](https://rackettap.app/club/index.md): the separate iPad app for padel clubs
 - [Apple Watch padel scoring: answers](https://rackettap.app/apple-watch-padel-scoring/index.md): plain answers to common questions about scoring padel on an Apple Watch
-- [Choosing a padel scoring app](https://rackettap.app/best-padel-scoring-app/index.md): what to look for, and which app fits which need (written by the RacketTap makers)
-- [Padel scoring apps compared](https://rackettap.app/compare/index.md): RacketTap and nine other Apple Watch padel scoring apps, from their App Store pages (checked 2026-12-12)
+- [Padel scoring apps compared](https://rackettap.app/compare/index.md): features and prices of RacketTap and six other Apple Watch padel scoring apps in one table (checked 2026-12-22, written by the RacketTap makers)
 - [Support and FAQ](https://rackettap.app/support/index.md): 67 answered questions
 - [Privacy](https://rackettap.app/privacy/index.md)

@@ -13,10 +13,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "edge"))
 import build  # noqa: E402
 
-PAGES = ["", "apple-watch-padel-scoring/", "best-padel-scoring-app/", "compare/", "support/", "privacy/", "club/", "club/privacy/"]
+PAGES = ["", "apple-watch-padel-scoring/", "compare/", "support/", "privacy/", "club/", "club/privacy/"]
 CLUB = {"club/", "club/privacy/"}
 STORE = "https://apps.apple.com/app/id6769837930"
-COMPARE_DIRS = ("best-padel-scoring-app", "compare")  # pages that link other apps
+COMPARE_DIRS = ("compare",)  # pages that link other apps
 ORIGIN = "https://rackettap.app/"
 SKIP = {"script", "style", "svg", "nav", "footer", "head", "noscript", "template"}
 
@@ -383,6 +383,16 @@ class SiteTests(unittest.TestCase):
         self.assertFalse([h for h in outside if h.startswith("#")], outside)
         for h in inside:
             self.assertIn(f'id="{h[1:]}"', self.html[""])
+
+    def test_compare_table_has_a_mark_for_every_app_in_every_row(self):
+        table = re.search(r'<table class="cmp">.*?</table>', self.html["compare/"], re.S).group(0)
+        rows = [r for r in re.findall(r"<tr.*?</tr>", table, re.S) if 'class="group"' not in r]
+        apps = len(re.findall(r'<th scope="col"', rows[0])) - 1
+        for r in rows[1:]:
+            self.assertEqual(len(re.findall(r"<td", r)), apps, r[:90])
+        for cls, word in re.findall(r'<span class="m (\w)">([^<]*)</span>', table):
+            self.assertEqual({"y": "Yes", "p": "Partly", "n": "–"}[cls], word)
+        self.assertNotIn("best-padel-scoring-app", "".join(self.html.values()))
 
 
 if __name__ == "__main__":
