@@ -17,7 +17,7 @@ execFileSync("/usr/bin/python3", [
 ]);
 test.after(() => rmSync(DIST, { recursive: true, force: true }));
 
-const PAGES = ["", "apple-watch-padel-scoring/", "support/", "privacy/", "club/", "club/privacy/"];
+const PAGES = ["", "apple-watch-padel-scoring/", "best-padel-scoring-app/", "compare/", "support/", "privacy/", "club/", "club/privacy/"];
 const CLUB = new Set(["club/", "club/privacy/"]);
 const STORE = "https://apps.apple.com/app/id6769837930";
 const ORIGIN = "https://rackettap.app";

@@ -12,7 +12,7 @@ STORE = "https://apps.apple.com/app/id6769837930"
 TAGLINE = ("RacketTap keeps score for padel, tennis, badminton and pickleball on "
            "Apple Watch and iPhone. Free on the App Store, with an optional "
            "one-time Pro unlock.")
-PAGES = ["", "apple-watch-padel-scoring/", "support/", "privacy/", "club/", "club/privacy/"]
+PAGES = ["", "apple-watch-padel-scoring/", "best-padel-scoring-app/", "compare/", "support/", "privacy/", "club/", "club/privacy/"]
 COPY_FILES = ["style.css", "icon.png", "club/club.css", "robots.txt", "sitemap.xml",
               "llms.txt", "privacy.html", "support.html"]
 COPY_DIRS = ["screenshots", "club/img"]

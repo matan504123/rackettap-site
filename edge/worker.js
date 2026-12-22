@@ -1,6 +1,6 @@
 // rackettap.app edge: serves dist/ (HTML + Markdown twins) and picks the version.
 // Add new public pages to PAGES only (the build script keeps its own matching list).
-export const PAGES = ["", "apple-watch-padel-scoring/", "support/", "privacy/", "club/", "club/privacy/"];
+export const PAGES = ["", "apple-watch-padel-scoring/", "best-padel-scoring-app/", "compare/", "support/", "privacy/", "club/", "club/privacy/"];
 
 const ORIGIN = "https://rackettap.app";
 const OLD_BASE = "https://matan504123.github.io/rackettap-site";

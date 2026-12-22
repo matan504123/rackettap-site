@@ -13,9 +13,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "edge"))
 import build  # noqa: E402
 
-PAGES = ["", "apple-watch-padel-scoring/", "support/", "privacy/", "club/", "club/privacy/"]
+PAGES = ["", "apple-watch-padel-scoring/", "best-padel-scoring-app/", "compare/", "support/", "privacy/", "club/", "club/privacy/"]
 CLUB = {"club/", "club/privacy/"}
 STORE = "https://apps.apple.com/app/id6769837930"
+COMPARE_DIRS = ("best-padel-scoring-app", "compare")  # pages that link other apps
 ORIGIN = "https://rackettap.app/"
 SKIP = {"script", "style", "svg", "nav", "footer", "head", "noscript", "template"}
 
@@ -262,8 +263,14 @@ class SiteTests(unittest.TestCase):
     def test_all_store_links_exact(self):
         for f in self.dist.rglob("*"):
             if f.suffix in (".html", ".md", ".txt", ".xml"):
+                rel = f.relative_to(self.dist).as_posix()
                 for m in re.finditer(r"https?://apps\.apple\.com[^\s\"'<>)\]]*", f.read_text(encoding="utf-8")):
-                    self.assertEqual(m.group(0).rstrip(".,;"), STORE, str(f.relative_to(self.dist)))
+                    link = m.group(0).rstrip(".,;")
+                    # Other apps' store pages are linked only from the comparison pages.
+                    if rel.split("/")[0] in COMPARE_DIRS and "id6769837930" not in link:
+                        self.assertRegex(link, r"^https://apps\.apple\.com/us/app/[^/]+/id\d+$", rel)
+                        continue
+                    self.assertEqual(link, STORE, rel)
 
     # ---- canonical/alternate/ld/robots/sitemap/llms
     def test_canonical_alternate_per_page(self):
